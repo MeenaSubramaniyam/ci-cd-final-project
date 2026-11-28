@@ -1,0 +1,61 @@
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: checkout
+spec:
+  params:
+    - name: repo-url
+      description: The URL of the git repo to clone
+      type: string
+    - name: branch
+      description: The branch to clone
+      type: string
+  workspaces:
+    - name: output
+  steps:
+    - name: checkout
+      image: bitnami/git:latest
+      workingDir: $(workspaces.output.path)
+      command: [git]
+      args:
+        - clone
+        - --branch
+        - $(params.branch)
+        - $(params.repo-url)
+        - .
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup
+spec:
+  workspaces:
+    - name: source
+  steps:
+    - name: remove-files
+      image: alpine:3
+      script: |
+        #!/bin/sh
+        echo "Cleaning workspace..."
+        rm -rf "$(workspaces.source.path)"/*
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: nose
+spec:
+  workspaces:
+    - name: source
+  steps:
+    - name: run-tests
+      image: python:3.9-slim
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/sh
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        nosetests -v --with-spec --spec-color --with-coverage --cover-package=service
