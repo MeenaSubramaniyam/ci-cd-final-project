@@ -1,31 +1,30 @@
 
-name: Counter Microservice CI
+name: CI workflow
 
 on:
   push:
+    branches: ["main"]
   pull_request:
+    branches: ["main"]
 
 jobs:
-  lint-and-test:
-    name: Lint and Unit Tests
-    runs-on: ubuntu-22.04
+  build:
+    runs-on: ubuntu-latest
+    container: python:3.9-slim
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v5
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.9'
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run PyLint
-        run: pylint service
+      - name: Lint with pylint
+        run: |
+          pylint service
 
-      - name: Run unit tests
-        run: nosetests -v
+      - name: Run unit tests with nose
+        run: |
+          nosetests -v --with-spec --spec-color --with-coverage --cover-package=service
