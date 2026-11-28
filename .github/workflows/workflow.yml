@@ -8,14 +8,14 @@ on:
 jobs:
   lint-and-test:
     name: Lint and Unit Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.9'
 
@@ -29,4 +29,3 @@ jobs:
 
       - name: Run unit tests
         run: nosetests -v
-
